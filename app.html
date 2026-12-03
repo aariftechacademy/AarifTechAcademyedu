@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ff">
+  <meta name="description" content="Aarif Tech Academy Student App">
+  <title>Aarif Tech Academy | Student Login</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="logo.png">
+  <style>
+    :root { color-scheme: light; --ink:#171526; --muted:#77758a; --line:#e9e6f1; --paper:#fbfaff; --dark:#11101b; --accent:#302b45; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; min-height:100dvh; font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color:var(--ink); background:linear-gradient(145deg,#f6f3ff 0%,#fff 58%,#f7f5ff 100%); }
+    .shell { width:min(100%,480px); min-height:100vh; min-height:100dvh; margin:auto; padding:34px 24px max(28px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; justify-content:center; }
+    .brand { display:flex; flex-direction:column; align-items:center; text-align:center; margin:0 0 42px; }
+    .brand img { width:124px; height:124px; object-fit:contain; border-radius:25px; background:#fff; padding:10px; box-shadow:0 12px 30px #24203912; }
+    .brand h1 { margin:16px 0 3px; font-size:19px; letter-spacing:.2px; }
+    .brand p { margin:0; color:var(--muted); font-size:12px; letter-spacing:1.2px; }
+    .form-area { width:100%; }
+    label { display:block; margin:0 0 8px; font-size:15px; font-weight:700; }
+    .field { display:flex; align-items:center; gap:11px; min-height:58px; padding:0 15px; border:1px solid var(--line); border-radius:13px; background:#ffffffc9; margin-bottom:25px; }
+    .field:focus-within { border-color:#aaa4c0; box-shadow:0 0 0 3px #6d64851a; }
+    .field .symbol { width:20px; flex:0 0 20px; color:#89869b; text-align:center; font-size:19px; }
+    .field input { min-width:0; width:100%; border:0; outline:0; background:transparent; font:inherit; color:var(--ink); font-size:15px; }
+    .field input::placeholder { color:#9a97a7; }
+    .eye { border:0; background:none; color:#77738c; font-size:20px; padding:6px 0 6px 8px; cursor:pointer; }
+    .forgot-row { display:flex; justify-content:flex-end; margin:-17px 0 23px; }
+    .text-button { border:0; padding:4px 0; background:none; color:var(--ink); font:inherit; font-weight:650; cursor:pointer; }
+    .primary { width:100%; min-height:58px; border:0; border-radius:13px; background:var(--dark); color:white; font-size:17px; font-weight:750; cursor:pointer; box-shadow:0 8px 18px #17152618; }
+    .primary:disabled { opacity:.65; cursor:wait; }
+    .otp-row { text-align:center; margin:22px 0 25px; }
+    .otp-row button { border:0; background:none; color:var(--ink); font-size:16px; font-weight:650; cursor:pointer; }
+    .separator { display:flex; align-items:center; gap:12px; color:#aaa6b7; font-size:13px; margin:20px 0 25px; }
+    .separator::before,.separator::after { content:""; height:1px; background:var(--line); flex:1; }
+    .new-user { text-align:center; color:#77758a; margin:0 0 8px; font-size:15px; }
+    .register { width:100%; min-height:58px; border:1.5px solid #393449; border-radius:13px; background:transparent; color:var(--ink); font-size:17px; font-weight:750; cursor:pointer; }
+    .message { min-height:22px; margin:17px 0 0; text-align:center; font-size:13px; line-height:1.5; color:#b42318; }
+    .extra { display:none; }
+    .extra.show { display:block; }
+    .otp-panel { display:none; }
+    .otp-panel.show { display:block; }
+    .otp-panel .field { margin-top:16px; }
+    .back-link { display:none; margin:0 0 16px; border:0; background:none; color:#514b66; font-weight:650; cursor:pointer; }
+    .back-link.show { display:inline-block; }
+    #recaptcha-container { min-height:1px; }
+    .footer { text-align:center; color:#a09cac; font-size:11px; margin-top:25px; }
+    @media (max-height:760px) { .shell { justify-content:flex-start; padding-top:24px; } .brand { margin-bottom:26px; } .brand img { width:96px;height:96px; } .field { margin-bottom:18px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand">
+      <img src="logo.png" alt="Aarif Tech Academy logo">
+      <h1>AARIF TECH ACADEMY</h1>
+      <p>LEARN • PRACTICE • GROW</p>
+    </div>
+
+    <section class="form-area" aria-label="Student account">
+      <button class="back-link" id="backToLogin" type="button">← Back to Login</button>
+      <form id="loginForm">
+        <div id="registerFields" class="extra">
+          <label for="studentName">Student Name</label>
+          <div class="field"><span class="symbol">♙</span><input id="studentName" type="text" autocomplete="name" placeholder="Enter your full name"></div>
+          <label for="studentCourse">Select Course</label>
+          <div class="field"><span class="symbol">▤</span>
+            <select id="studentCourse" style="width:100%;border:0;outline:0;background:transparent;font:inherit;color:var(--ink)">
+              <option>Complete Computer Course</option><option>Typing Practice</option><option>MS Office</option><option>Internet &amp; Digital Skills</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="identity">E-Mail Address/Phone Number</label>
+        <div class="field"><span class="symbol">✉</span><input id="identity" type="text" autocomplete="username" placeholder="Enter email or mobile number" required></div>
+
+        <div id="passwordBlock">
+          <label for="password">Password</label>
+          <div class="field">
+            <span class="symbol">♙</span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Enter Password">
+            <button class="eye" id="togglePassword" type="button" aria-label="Show password">◉</button>
+          </div>
+          <div class="forgot-row"><button class="text-button" id="forgotPassword" type="button">Forgot Password?</button></div>
+        </div>
+
+        <button class="primary" id="loginButton" type="submit">Login</button>
+      </form>
+
+      <div id="otpPanel" class="otp-panel">
+        <div class="field"><span class="symbol">#</span><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP"></div>
+        <button class="primary" id="verifyOtp" type="button">Verify OTP</button>
+      </div>
+
+      <div class="otp-row"><button id="otpButton" type="button">Login via OTP</button></div>
+      <div class="separator">or</div>
+      <p class="new-user" id="newUserLabel">New User?</p>
+      <button class="register" id="registerButton" type="button">Register</button>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <div id="recaptcha-container"></div>
+    </section>
+    <p class="footer">© 2026 Aarif Tech Academy. All Rights Reserved.</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // Public Firebase web configuration from the existing Aarif Tech Academy website.
+    const firebaseConfig = {
+      apiKey: "AIzaSyBspW4959DXO_1PbMJfHfChS9MFUg6Ntu0",
+      authDomain: "aariftechacademy-2e603.firebaseapp.com",
+      projectId: "aariftechacademy-2e603",
+      storageBucket: "aariftechacademy-2e603.firebasestorage.app",
+      messagingSenderId: "65861664062",
+      appId: "1:65861664062:web:70dc8682b932171638406f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
+    let registerMode = false;
+    let otpMode = false;
+
+    function message(text, error=false) {
+      $("message").textContent = text;
+      $("message").style.color = error ? "#b42318" : "#067647";
+    }
+    function friendly(error) {
+      const code = error?.code || "";
+      const map = {
+        "auth/invalid-email":"Email address ka format check karein.",
+        "auth/invalid-credential":"Email ya password galat hai.",
+        "auth/user-not-found":"Account nahi mila. Pehle Register karein.",
+        "auth/email-already-in-use":"Is email se account pehle se bana hai. Login karein.",
+        "auth/weak-password":"Password kam se kam 6 characters ka hona chahiye.",
+        "auth/too-many-requests":"Bahut attempts hue. Thodi der baad dobara try karein.",
+        "auth/invalid-phone-number":"Mobile number country code ke saath sahi enter karein.",
+        "auth/operation-not-allowed":"Firebase Console mein Phone ya Email/Password sign-in enable karein.",
+        "auth/unauthorized-domain":"Is website domain ko Firebase Authentication > Settings > Authorized domains mein add karein.",
+        "auth/captcha-check-failed":"reCAPTCHA verify nahi hua. Page refresh karke dobara try karein."
+      };
+      return map[code] || (error?.message || "Kuchh dikkat aayi. Dobara try karein.");
+    }
+    function normalizePhone(value) {
+      let v = value.replace(/[^\d+]/g, "");
+      if (/^\d{10}$/.test(v)) v = "+91" + v;
+      if (/^91\d{10}$/.test(v)) v = "+" + v;
+      return v;
+    }
+    function goToDashboard() {
+      message("Login successful. Dashboard khul raha hai…");
+      setTimeout(() => { window.location.href = "index.html?fromStudentApp=1"; }, 450);
+    }
+    async function saveProfile(user, name, course) {
+      const ref = doc(db, "students", user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists() || name) {
+        await setDoc(ref, {
+          uid: user.uid,
+          name: name || user.displayName || user.phoneNumber || "Academy Student",
+          email: user.email || "",
+          phoneNumber: user.phoneNumber || "",
+          course: course || "Complete Computer Course",
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+    }
+    function resetRecaptcha() {
+      if (recaptchaVerifier) {
+        try { recaptchaVerifier.clear(); } catch (_) {}
+        recaptchaVerifier = null;
+      }
+      $("recaptcha-container").innerHTML = "";
+    }
+    function setMode(mode) {
+      registerMode = mode === "register";
+      otpMode = mode === "otp";
+      $("registerFields").classList.toggle("show", registerMode);
+      $("passwordBlock").style.display = otpMode ? "none" : "block";
+      $("otpPanel").classList.toggle("show", otpMode);
+      $("loginButton").style.display = otpMode ? "none" : "block";
+      $("otpButton").textContent = otpMode ? "Send OTP" : "Login via OTP";
+      $("newUserLabel").textContent = registerMode ? "Already have an account?" : "New User?";
+      $("registerButton").textContent = registerMode ? "Back to Login" : "Register";
+      $("loginButton").textContent = registerMode ? "Create Account" : "Login";
+      $("forgotPassword").style.display = registerMode || otpMode ? "none" : "inline";
+      $("backToLogin").classList.toggle("show", otpMode);
+      $("password").required = !otpMode;
+      $("studentName").required = registerMode;
+      message("");
+    }
+
+    $("togglePassword").addEventListener("click", () => {
+      const input = $("password");
+      input.type = input.type === "password" ? "text" : "password";
+      $("togglePassword").setAttribute("aria-label", input.type === "password" ? "Show password" : "Hide password");
+    });
+
+    $("registerButton").addEventListener("click", () => setMode(registerMode ? "login" : "register"));
+    $("backToLogin").addEventListener("click", () => { resetRecaptcha(); confirmationResult = null; setMode("login"); });
+    $("otpButton").addEventListener("click", async () => {
+      if (!otpMode) {
+        setMode("otp");
+        $("identity").focus();
+        message("Mobile number enter karein, phir Send OTP dabayein.");
+        return;
+      }
+      const phone = normalizePhone($("identity").value.trim());
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        message("Mobile number 10 digits mein ya +country code ke saath enter karein.", true);
+        return;
+      }
+      try {
+        $("otpButton").disabled = true;
+        message("OTP bheja ja raha hai…");
+        resetRecaptcha();
+        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+        confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        $("otpPanel").classList.add("show");
+        message("OTP bhej diya gaya hai. SMS check karein.");
+      } catch (error) {
+        message(friendly(error), true);
+        resetRecaptcha();
+      } finally {
+        $("otpButton").disabled = false;
+      }
+    });
+    $("verifyOtp").addEventListener("click", async () => {
+      const code = $("otpCode").value.trim();
+      if (!confirmationResult || !/^\d{6}$/.test(code)) {
+        message("6-digit OTP enter karein.", true);
+        return;
+      }
+      try {
+        $("verifyOtp").disabled = true;
+        const credential = await confirmationResult.confirm(code);
+        await saveProfile(credential.user, $("studentName").value.trim(), $("studentCourse").value);
+        goToDashboard();
+      } catch (error) {
+        message(friendly(error), true);
+      } finally {
+        $("verifyOtp").disabled = false;
+      }
+    });
+
+    $("forgotPassword").addEventListener("click", async () => {
+      const identity = $("identity").value.trim();
+      if (!identity.includes("@")) {
+        message("Password reset ke liye apna registered email address enter karein.", true);
+        $("identity").focus();
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, identity);
+        message("Password reset email bhej diya gaya hai. Inbox aur Spam folder check karein.");
+      } catch (error) { message(friendly(error), true); }
+    });
+
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const identity = $("identity").value.trim();
+      const password = $("password").value;
+      if (otpMode) return;
+      if (registerMode) {
+        if (!identity.includes("@")) {
+          message("Registration ke liye abhi Email + Password use karein. Mobile users Login via OTP use kar sakte hain.", true);
+          return;
+        }
+        const name = $("studentName").value.trim();
+        if (!name) { message("Student name enter karein.", true); return; }
+        try {
+          $("loginButton").disabled = true;
+          const result = await createUserWithEmailAndPassword(auth, identity, password);
+          await saveProfile(result.user, name, $("studentCourse").value);
+          goToDashboard();
+        } catch (error) { message(friendly(error), true); }
+        finally { $("loginButton").disabled = false; }
+        return;
+      }
+      if (!identity.includes("@")) {
+        message("Email + Password login ke liye email enter karein. Mobile login ke liye Login via OTP dabayein.", true);
+        return;
+      }
+      try {
+        $("loginButton").disabled = true;
+        const result = await signInWithEmailAndPassword(auth, identity, password);
+        await saveProfile(result.user, "", "");
+        goToDashboard();
+      } catch (error) { message(friendly(error), true); }
+      finally { $("loginButton").disabled = false; }
+    });
+
+    onAuthStateChanged(auth, user => {
+      if (user && new URLSearchParams(location.search).get("signedout") !== "1") {
+        // Keep the login screen visible only when explicitly opened for account switching.
+        // Existing signed-in users can continue to the student dashboard.
+        if (new URLSearchParams(location.search).get("forceLogin") !== "1") goToDashboard();
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
+    }
+  </script>
+</body>
+</html>

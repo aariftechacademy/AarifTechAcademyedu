@@ -1,0 +1,19 @@
+{
+  "name": "Aarif Tech Academy",
+  "short_name": "Aarif Academy",
+  "description": "Aarif Tech Academy Student Learning App",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f5ff",
+  "theme_color": "#f7f5ff",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
