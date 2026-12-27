@@ -147,7 +147,9 @@
       .hero-card{padding:23px}
       h1{font-size:40px}
     }
-  </style>
+  
+.pro-admin[hidden],.pro-admin [hidden]{display:none!important}.pro-admin{position:fixed;inset:0;z-index:1100;display:grid;grid-template-columns:250px minmax(0,1fr);background:#f1f5f9;color:#172b49;text-align:left}.pa-side{background:#102543;color:white;padding:22px 15px;display:flex;flex-direction:column;gap:18px;overflow:auto}.pa-brand{display:flex;align-items:center;gap:9px;font-weight:800}.pa-brand img{width:38px;border-radius:50%}.pa-side small{color:#a7bdd8;letter-spacing:1px}.pa-side nav,.pa-bottom{display:grid;gap:7px}.pa-bottom{margin-top:auto}.pro-admin button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;background:#e8effb;color:#174b91}.pa-side button{background:transparent;color:#e5edf9;text-align:left}.pa-side button.active,.pa-side button:hover{background:#2563eb;color:white}.pa-main{overflow:auto;padding:28px;min-width:0}.pa-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #dce5ef;padding-bottom:16px;margin-bottom:16px}.pa-top small{color:#64748b;font-size:11px;letter-spacing:1px}.pa-top h2{margin:4px 0}.pa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.pa-stats article,.pa-card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 3px 12px #10254308}.pa-stats article{border-top:4px solid #2563eb}.pa-stats article:nth-child(3){border-top-color:#059669}.pa-stats article:nth-child(4){border-top-color:#d97706}.pa-stats strong{display:block;font-size:32px;margin-top:12px}.pa-card{margin:16px 0}.pa-card h3{margin-bottom:16px}.pa-filters{display:flex;gap:12px;flex-wrap:wrap}.pro-admin input:not([type=checkbox]),.pro-admin select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}.pa-filters>*{flex:1;min-width:180px}.pro-admin label{display:block;font-weight:600;margin:12px 0}.pro-admin label input,.pro-admin label select{margin-top:5px}.pro-admin #adminMaterialForm{max-width:760px}.pro-admin #adminStatus{color:#475569;min-height:24px}.pro-admin button:disabled{opacity:.5}.pa-student-row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px;padding:13px 4px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}.pa-student-row[hidden]{display:none!important}@media(max-width:760px){.pro-admin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pa-side{padding:10px;gap:8px;max-height:36vh}.pa-side nav,.pa-bottom{display:flex;flex-wrap:wrap;gap:4px}.pa-side button{font-size:12px;padding:7px}.pa-side small{display:none}.pa-main{padding:14px}.pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-student-row{grid-template-columns:1fr;gap:3px}.pa-top{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 <header>
@@ -345,18 +347,20 @@
         <span class="dashboard-tag">Signed in</span>
       </div>
     </div>
-    <section id="adminPanel" hidden class="profile-form">
-<h2>Admin Dashboard</h2><p id="adminStatus" role="status"></p>
-<button type="button" class="profile-save" id="adminRefresh">Refresh dashboard</button>
-<p id="adminCounts"></p><details><summary>Registered students</summary><div id="adminStudents"></div></details>
-<h3>Manage Study Material</h3>
-<form id="adminMaterialForm"><label>Title<input id="amTitle" required maxlength="200"></label>
+<section id="adminPanel" hidden class="pro-admin">
+<aside class="pa-side"><div class="pa-brand"><img src="logo.png" alt=""> Aarif Tech Academy</div><small>ADMIN WORKSPACE</small><nav aria-label="Admin navigation">
+<button data-pa="overview">▦ Dashboard</button><button data-pa="students">♙ Registered Students</button><button data-pa="materials">▤ Study Materials</button><button data-pa="future">◷ Upcoming Features</button></nav><div class="pa-bottom"><button id="paStudent">Student Dashboard</button><button id="paClose">Back to website</button><button id="paLogout">Sign out</button></div></aside>
+<main class="pa-main"><header class="pa-top"><div><small>ACADEMY MANAGEMENT</small><h2 id="paHeading">Dashboard</h2></div><button id="adminRefresh" type="button">Refresh dashboard</button></header><p id="adminStatus" role="status" aria-live="polite"></p>
+<div data-pa-page="overview"><h2>Welcome, Admin</h2><p>Manage your academy from one place.</p><div class="pa-stats"><article>Registered students<strong id="paCountStudents">—</strong></article><article>Study materials<strong id="paCountMaterials">—</strong></article><article>Published<strong id="paCountPublished">—</strong></article><article>Drafts<strong id="paCountDrafts">—</strong></article></div><p id="adminCounts"></p><div class="pa-card"><h3>Quick actions</h3><button data-pa="students">View students</button> <button data-pa="materials">Manage study materials</button></div></div>
+<div data-pa-page="students" hidden><div class="pa-card"><h3>Registered students</h3><div class="pa-filters"><input id="paSearch" placeholder="Search name or email" aria-label="Search students"><select id="paCourse" aria-label="Filter course"><option value="">All courses</option></select></div><p id="paMatch"></p><div id="adminStudents"></div></div></div>
+<div data-pa-page="materials" hidden><div class="pa-card"><h3>Add / edit study material</h3><form id="adminMaterialForm"><label>Title<input id="amTitle" required maxlength="200"></label>
 <label>Course<select id="amCourse"><option>All courses</option><option>Complete Computer Course</option><option>Typing Practice</option><option>MS Office</option><option>Internet &amp; Digital Skills</option></select></label>
 <label>Type<select id="amType"><option value="video">Video</option><option value="pdf">PDF</option><option value="notes">Notes</option></select></label>
 <label>Description<input id="amDescription" maxlength="2000"></label><label>HTTPS material link<input id="amUrl" type="url" required></label>
 <label><input id="amPublished" type="checkbox" style="width:auto"> Published</label>
 <button class="profile-save" type="submit">Save material</button><button type="button" id="amCancel">Clear / Cancel edit</button></form>
-<div id="adminMaterials"></div></section>
+</div><div class="pa-card"><h3>Study material library</h3><div id="adminMaterials"></div></div></div>
+<div data-pa-page="future" hidden><div class="pa-card"><h3>Coming soon</h3><p>Course management, online examinations, student results, announcements and certificates are planned for later phases.</p></div></div></main></section>
 <div class="profile-form">
       <h3>👤 My Profile</h3>
       <label for="profileName">Student name</label>
@@ -782,6 +786,7 @@
   }
   function closeDashboard() {
     dashboardBackdrop.classList.remove('show');
+    document.getElementById('adminPanel').hidden=true;
     if (!loginBackdrop.classList.contains('show')) document.body.classList.remove('modal-open');
   }
 
@@ -806,13 +811,21 @@
   const adminPanel = document.getElementById('adminPanel');
   const el = id => document.getElementById(id);
   let adminUid = null, editMaterialId = null;
+  let paStudents=[];
+  function paNavigate(page){adminPanel.querySelectorAll('[data-pa-page]').forEach(x=>x.hidden=x.dataset.paPage!==page);adminPanel.querySelectorAll('[data-pa]').forEach(x=>x.classList.toggle('active',x.dataset.pa===page));el('paHeading').textContent=({overview:'Dashboard',students:'Registered Students',materials:'Study Materials',future:'Upcoming Features'})[page];adminPanel.querySelector('.pa-main').scrollTop=0;}
+  adminPanel.querySelectorAll('[data-pa]').forEach(b=>b.addEventListener('click',()=>paNavigate(b.dataset.pa)));
+  el('paStudent').addEventListener('click',()=>{adminPanel.hidden=true;});
+  el('paClose').addEventListener('click',closeDashboard);
+  el('paLogout').addEventListener('click',()=>el('dashboardSignOut').click());
+  function paRenderStudents(){const q=el('paSearch').value.toLowerCase().trim(), c=el('paCourse').value;const root=el('adminStudents');root.replaceChildren();let n=0;for(const x of paStudents){if(c&&x.course!==c)continue;if(!(`${x.name||''} ${x.email||''}`.toLowerCase().includes(q)))continue;const row=document.createElement('div');row.className='pa-student-row';for(const v of [x.name||'Unnamed',x.email||'—',x.course||'—']){const span=document.createElement('span');span.textContent=v;row.append(span);}root.append(row);n++;}el('paMatch').textContent=`Showing ${n} of ${paStudents.length} students`;}
+  el('paSearch').addEventListener('input',paRenderStudents);el('paCourse').addEventListener('change',paRenderStudents);
   function adminMessage(message){ el('adminStatus').textContent = message; }
   function clearAdminForm(){ editMaterialId=null; el('adminMaterialForm').reset(); }
   async function checkAdmin(user){
-    adminUid=null; adminPanel.hidden=true; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
+    adminUid=null; adminPanel.hidden=true; paStudents=[]; ['paCountStudents','paCountMaterials','paCountPublished','paCountDrafts'].forEach(id=>el(id).textContent='—'); el('adminCounts').textContent=''; el('paMatch').textContent=''; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
     try { const snap=await getDoc(doc(db,'admins',user.uid));
       if(auth.currentUser?.uid!==user.uid || !snap.exists() || snap.data().active!==true) return;
-      adminUid=user.uid; adminPanel.hidden=false; await refreshAdmin();
+      adminUid=user.uid; if(dashboardBackdrop.classList.contains('show')) { adminPanel.hidden=false; paNavigate('overview'); } await refreshAdmin();
     } catch(e){ console.warn('Admin access check',e.code); }
   }
   function assertAdmin(){ if(!adminUid || auth.currentUser?.uid!==adminUid) throw new Error('Admin access required'); }
@@ -824,7 +837,8 @@
       if(adminUid!==uid || auth.currentUser?.uid!==uid)return;
       el('adminCounts').textContent=`Student profiles: ${students.size} | Materials: ${materials.size}`;
       const sr=el('adminStudents'), mr=el('adminMaterials'); sr.replaceChildren();mr.replaceChildren();
-      students.forEach(d=>{const x=d.data();adminRow(sr,`${x.name||'Unnamed'} | ${x.email||''} | ${x.course||''}`);});
+      paStudents=students.docs.map(d=>d.data());const filter=el('paCourse'), selected=filter.value;filter.replaceChildren(new Option('All courses',''));[...new Set(paStudents.map(x=>x.course).filter(x=>typeof x==='string'&&x))].sort().forEach(c=>filter.add(new Option(c,c)));filter.value=[...filter.options].some(o=>o.value===selected)?selected:'';paRenderStudents();
+      el('paCountStudents').textContent=students.size;el('paCountMaterials').textContent=materials.size;const published=materials.docs.filter(d=>d.data().published===true).length;el('paCountPublished').textContent=published;el('paCountDrafts').textContent=materials.size-published;
       materials.forEach(d=>{const x=d.data();const row=adminRow(mr,`${x.title||'Untitled'} | ${x.course||'All courses'} | ${x.published===true?'Published':'Draft'}`);
         adminButton(row,'Edit',()=>{editMaterialId=d.id;el('amTitle').value=x.title||'';el('amCourse').value=x.course||'All courses';el('amType').value=x.type||'notes';el('amDescription').value=x.description||'';el('amUrl').value=x.url||'';el('amPublished').checked=x.published===true;el('adminMaterialForm').scrollIntoView({behavior:'smooth'});});
         adminButton(row,x.published===true?'Unpublish':'Publish',async()=>{await setDoc(d.ref,{published:x.published!==true},{merge:true});await refreshAdmin();await loadFirebaseMaterials();});
@@ -844,7 +858,7 @@
 
   let firstAuthCheck = true;
   onAuthStateChanged(auth, user => {
-    adminUid=null; adminPanel.hidden=true; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
+    adminUid=null; adminPanel.hidden=true; paStudents=[]; ['paCountStudents','paCountMaterials','paCountPublished','paCountDrafts'].forEach(id=>el(id).textContent='—'); el('adminCounts').textContent=''; el('paMatch').textContent=''; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
     currentUser = user;
     openLoginButton.textContent = user ? 'My Account' : 'Sign In';
     if (user) {
