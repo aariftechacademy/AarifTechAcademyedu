@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Aarif Tech Academy - Complete Computer Course, Typing, MS Office, Internet & Digital Skills">
   <title>Aarif Tech Academy</title>
+  <link rel="icon" type="image/png" href="./logo.png">
   <meta name="google-site-verification" content="iAZ4DY1mtEHZjqozPyLztdKWEx01MrrYqd-biQty4Pk" /> 
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -149,6 +150,56 @@
     }
   
 .pro-admin[hidden],.pro-admin [hidden]{display:none!important}.pro-admin{position:fixed;inset:0;z-index:1100;display:grid;grid-template-columns:250px minmax(0,1fr);background:#f1f5f9;color:#172b49;text-align:left}.pa-side{background:#102543;color:white;padding:22px 15px;display:flex;flex-direction:column;gap:18px;overflow:auto}.pa-brand{display:flex;align-items:center;gap:9px;font-weight:800}.pa-brand img{width:38px;border-radius:50%}.pa-side small{color:#a7bdd8;letter-spacing:1px}.pa-side nav,.pa-bottom{display:grid;gap:7px}.pa-bottom{margin-top:auto}.pro-admin button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;background:#e8effb;color:#174b91}.pa-side button{background:transparent;color:#e5edf9;text-align:left}.pa-side button.active,.pa-side button:hover{background:#2563eb;color:white}.pa-main{overflow:auto;padding:28px;min-width:0}.pa-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #dce5ef;padding-bottom:16px;margin-bottom:16px}.pa-top small{color:#64748b;font-size:11px;letter-spacing:1px}.pa-top h2{margin:4px 0}.pa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.pa-stats article,.pa-card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 3px 12px #10254308}.pa-stats article{border-top:4px solid #2563eb}.pa-stats article:nth-child(3){border-top-color:#059669}.pa-stats article:nth-child(4){border-top-color:#d97706}.pa-stats strong{display:block;font-size:32px;margin-top:12px}.pa-card{margin:16px 0}.pa-card h3{margin-bottom:16px}.pa-filters{display:flex;gap:12px;flex-wrap:wrap}.pro-admin input:not([type=checkbox]),.pro-admin select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}.pa-filters>*{flex:1;min-width:180px}.pro-admin label{display:block;font-weight:600;margin:12px 0}.pro-admin label input,.pro-admin label select{margin-top:5px}.pro-admin #adminMaterialForm{max-width:760px}.pro-admin #adminStatus{color:#475569;min-height:24px}.pro-admin button:disabled{opacity:.5}.pa-student-row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px;padding:13px 4px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}.pa-student-row[hidden]{display:none!important}@media(max-width:760px){.pro-admin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pa-side{padding:10px;gap:8px;max-height:36vh}.pa-side nav,.pa-bottom{display:flex;flex-wrap:wrap;gap:4px}.pa-side button{font-size:12px;padding:7px}.pa-side small{display:none}.pa-main{padding:14px}.pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-student-row{grid-template-columns:1fr;gap:3px}.pa-top{flex-wrap:wrap}}
+
+/* Admin workspace: isolated layout */
+#adminPanel{padding:0;margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;grid-template-rows:minmax(0,1fr);font-size:15px;line-height:1.5}
+#adminPanel .pa-side{min-height:0;padding:24px 16px;gap:20px}
+#adminPanel .pa-side nav{height:auto;align-items:stretch;justify-content:start;display:grid;position:static}
+#adminPanel .pa-side button{min-height:44px;display:flex;align-items:center;gap:10px;width:100%;font-size:14px}
+#adminPanel .pa-main{min-height:0;overflow:auto;padding:28px;overscroll-behavior:contain}
+#adminPanel .pa-top{position:static;z-index:auto;box-shadow:none;background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin:0 0 16px;align-items:center}
+#adminPanel .pa-top h2{font-size:24px;line-height:1.25}
+#adminPanel .pa-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#adminPanel .pa-stats article{min-width:0;overflow-wrap:anywhere}
+#adminPanel .pa-card{padding:22px;min-width:0}
+#adminPanel .pa-filters>*{min-width:0;flex:1 1 200px}
+#adminPanel button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+#adminPanel .pa-card button{margin:4px 6px 4px 0;min-height:42px}
+#adminPanel .pa-card button[type=submit],#adminPanel .pa-card button[data-pa]{background:#175bd5;color:white}
+#adminPanel .pa-material-row{padding:14px 0;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}
+#adminPanel .pa-material-row p{font-weight:600;margin-bottom:8px}
+#adminPanel .pa-action-delete{background:#fee2e2;color:#991b1b}
+#adminPanel .pa-action-publish{background:#dcfce7;color:#166534}
+#adminPanel .pa-action-unpublish{background:#fef3c7;color:#92400e}
+#adminPanel .pa-student-row{padding:14px 8px;align-items:center}
+#adminPanel .pa-student-row span:first-child{font-weight:700}
+#adminPanel .pa-student-row span:last-child{color:#174b91;font-size:13px}
+#adminPanel .pa-student-row:nth-child(even){background:#f8fafc}
+#adminPanel #paMatch{margin:12px 0;color:#64748b;font-size:13px}
+#adminPanel .pa-mobile-toggle{display:none}
+#adminPanel .pa-nav-icon{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1050px){#adminPanel .pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+#adminPanel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#adminPanel .pa-side{padding:12px 14px;gap:10px;max-height:55dvh}
+#adminPanel .pa-brand{font-size:15px;min-height:44px}
+#adminPanel .pa-brand img{width:34px}
+#adminPanel .pa-mobile-toggle{display:inline-flex;justify-content:center;align-items:center;margin-left:auto;width:44px;min-height:44px;padding:0;background:#23466f;color:white;font-size:24px}
+#adminPanel .pa-side nav,#adminPanel .pa-bottom{display:none}
+#adminPanel.pa-menu-open .pa-side nav,#adminPanel.pa-menu-open .pa-bottom{display:grid;gap:4px}
+#adminPanel .pa-bottom{margin-top:0;border-top:1px solid #ffffff30;padding-top:8px}
+#adminPanel .pa-main{padding:14px}
+#adminPanel .pa-top{padding:14px;gap:10px}
+#adminPanel .pa-top h2{font-size:21px}
+#adminPanel .pa-top button{font-size:13px;min-height:44px}
+#adminPanel .pa-card{padding:14px}
+#adminPanel .pa-stats{gap:10px;margin:16px 0}
+#adminPanel .pa-stats article{padding:12px;font-size:13px}
+#adminPanel .pa-stats strong{font-size:27px}
+#adminPanel .pa-student-row{grid-template-columns:minmax(0,1fr);gap:4px}
+#adminPanel .pa-filters>*{flex-basis:100%}
+}
+
 </style>
 </head>
 <body>
@@ -348,8 +399,8 @@
       </div>
     </div>
 <section id="adminPanel" hidden class="pro-admin">
-<aside class="pa-side"><div class="pa-brand"><img src="logo.png" alt=""> Aarif Tech Academy</div><small>ADMIN WORKSPACE</small><nav aria-label="Admin navigation">
-<button data-pa="overview">▦ Dashboard</button><button data-pa="students">♙ Registered Students</button><button data-pa="materials">▤ Study Materials</button><button data-pa="future">◷ Upcoming Features</button></nav><div class="pa-bottom"><button id="paStudent">Student Dashboard</button><button id="paClose">Back to website</button><button id="paLogout">Sign out</button></div></aside>
+<aside class="pa-side"><div class="pa-brand"><img src="logo.png" alt=""> Aarif Tech Academy<button type="button" id="paMenuToggle" class="pa-mobile-toggle" aria-label="Toggle admin menu" aria-expanded="false" aria-controls="paNav paBottom">☰</button></div><small>ADMIN WORKSPACE</small><nav id="paNav" aria-label="Admin navigation">
+<button data-pa="overview"><svg class="pa-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button><button data-pa="students"><svg class="pa-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Registered Students</button><button data-pa="materials"><svg class="pa-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Study Materials</button><button data-pa="future"><svg class="pa-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Upcoming Features</button></nav><div class="pa-bottom" id="paBottom"><button id="paStudent">Student Dashboard</button><button id="paClose">Back to website</button><button id="paLogout">Sign out</button></div></aside>
 <main class="pa-main"><header class="pa-top"><div><small>ACADEMY MANAGEMENT</small><h2 id="paHeading">Dashboard</h2></div><button id="adminRefresh" type="button">Refresh dashboard</button></header><p id="adminStatus" role="status" aria-live="polite"></p>
 <div data-pa-page="overview"><h2>Welcome, Admin</h2><p>Manage your academy from one place.</p><div class="pa-stats"><article>Registered students<strong id="paCountStudents">—</strong></article><article>Study materials<strong id="paCountMaterials">—</strong></article><article>Published<strong id="paCountPublished">—</strong></article><article>Drafts<strong id="paCountDrafts">—</strong></article></div><p id="adminCounts"></p><div class="pa-card"><h3>Quick actions</h3><button data-pa="students">View students</button> <button data-pa="materials">Manage study materials</button></div></div>
 <div data-pa-page="students" hidden><div class="pa-card"><h3>Registered students</h3><div class="pa-filters"><input id="paSearch" placeholder="Search name or email" aria-label="Search students"><select id="paCourse" aria-label="Filter course"><option value="">All courses</option></select></div><p id="paMatch"></p><div id="adminStudents"></div></div></div>
@@ -812,7 +863,10 @@
   const el = id => document.getElementById(id);
   let adminUid = null, editMaterialId = null;
   let paStudents=[];
-  function paNavigate(page){adminPanel.querySelectorAll('[data-pa-page]').forEach(x=>x.hidden=x.dataset.paPage!==page);adminPanel.querySelectorAll('[data-pa]').forEach(x=>x.classList.toggle('active',x.dataset.pa===page));el('paHeading').textContent=({overview:'Dashboard',students:'Registered Students',materials:'Study Materials',future:'Upcoming Features'})[page];adminPanel.querySelector('.pa-main').scrollTop=0;}
+  function paSetMenu(open){adminPanel.classList.toggle("pa-menu-open",open);el("paMenuToggle").setAttribute("aria-expanded",String(open));}
+  el("paMenuToggle").addEventListener("click",()=>paSetMenu(!adminPanel.classList.contains("pa-menu-open")));
+  adminPanel.addEventListener("keydown",e=>{if(e.key==="Escape"&&adminPanel.classList.contains("pa-menu-open")){paSetMenu(false);el("paMenuToggle").focus();}});
+  function paNavigate(page){paSetMenu(false);adminPanel.querySelectorAll('[data-pa-page]').forEach(x=>x.hidden=x.dataset.paPage!==page);adminPanel.querySelectorAll('[data-pa]').forEach(x=>x.classList.toggle('active',x.dataset.pa===page));el('paHeading').textContent=({overview:'Dashboard',students:'Registered Students',materials:'Study Materials',future:'Upcoming Features'})[page];adminPanel.querySelector('.pa-main').scrollTop=0;}
   adminPanel.querySelectorAll('[data-pa]').forEach(b=>b.addEventListener('click',()=>paNavigate(b.dataset.pa)));
   el('paStudent').addEventListener('click',()=>{adminPanel.hidden=true;});
   el('paClose').addEventListener('click',closeDashboard);
@@ -829,8 +883,8 @@
     } catch(e){ console.warn('Admin access check',e.code); }
   }
   function assertAdmin(){ if(!adminUid || auth.currentUser?.uid!==adminUid) throw new Error('Admin access required'); }
-  function adminRow(root, text){ const row=document.createElement('div'); row.style.cssText='padding:10px;border-bottom:1px solid #dbe5f3;overflow-wrap:anywhere'; const p=document.createElement('p'); p.textContent=text; row.append(p); root.append(row); return row; }
-  function adminButton(row,label,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.style.margin='5px'; b.addEventListener('click',async()=>{b.disabled=true;try{assertAdmin();await fn();}catch(e){adminMessage(e.message);}finally{b.disabled=false;}}); row.append(b); }
+  function adminRow(root, text){ const row=document.createElement('div'); row.className='pa-material-row'; const p=document.createElement('p'); p.textContent=text; row.append(p); root.append(row); return row; }
+  function adminButton(row,label,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.className='pa-action-'+label.toLowerCase(); b.addEventListener('click',async()=>{b.disabled=true;try{assertAdmin();await fn();}catch(e){adminMessage(e.message);}finally{b.disabled=false;}}); row.append(b); }
   async function refreshAdmin(){
     assertAdmin(); const uid=adminUid; adminMessage('Loading…');
     try { const [students,materials]=await Promise.all([getDocs(collection(db,'students')),getDocs(collection(db,'studyMaterials'))]);
