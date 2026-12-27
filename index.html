@@ -345,7 +345,19 @@
         <span class="dashboard-tag">Signed in</span>
       </div>
     </div>
-    <div class="profile-form">
+    <section id="adminPanel" hidden class="profile-form">
+<h2>Admin Dashboard</h2><p id="adminStatus" role="status"></p>
+<button type="button" class="profile-save" id="adminRefresh">Refresh dashboard</button>
+<p id="adminCounts"></p><details><summary>Registered students</summary><div id="adminStudents"></div></details>
+<h3>Manage Study Material</h3>
+<form id="adminMaterialForm"><label>Title<input id="amTitle" required maxlength="200"></label>
+<label>Course<select id="amCourse"><option>All courses</option><option>Complete Computer Course</option><option>Typing Practice</option><option>MS Office</option><option>Internet &amp; Digital Skills</option></select></label>
+<label>Type<select id="amType"><option value="video">Video</option><option value="pdf">PDF</option><option value="notes">Notes</option></select></label>
+<label>Description<input id="amDescription" maxlength="2000"></label><label>HTTPS material link<input id="amUrl" type="url" required></label>
+<label><input id="amPublished" type="checkbox" style="width:auto"> Published</label>
+<button class="profile-save" type="submit">Save material</button><button type="button" id="amCancel">Clear / Cancel edit</button></form>
+<div id="adminMaterials"></div></section>
+<div class="profile-form">
       <h3>👤 My Profile</h3>
       <label for="profileName">Student name</label>
       <input id="profileName" type="text" placeholder="Enter your name">
@@ -409,7 +421,7 @@
     createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged,
     signOut
   } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-  import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, query, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyBspW4959DXO_1PbMJfHfChS9MFUg6Ntu0",
@@ -651,7 +663,7 @@
     const root = document.getElementById('firebaseMaterials');
     root.innerHTML = '';
     try {
-      const snap = await getDocs(collection(db, 'studyMaterials'));
+      const snap = await getDocs(query(collection(db, 'studyMaterials'), where('published', '==', true)));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(item => item.published === true)
         .filter(item => {
@@ -763,8 +775,8 @@
     document.getElementById('dashboardAvatar').textContent = (currentUser.displayName || currentUser.email || 'A').trim().charAt(0).toUpperCase();
     dashboardMessage.textContent = '';
     loadProgress();
-    loadStudentProfile(currentUser);
-    loadFirebaseMaterials();
+    loadStudentProfile(currentUser).then(loadFirebaseMaterials);
+    checkAdmin(currentUser);
     dashboardBackdrop.classList.add('show');
     document.body.classList.add('modal-open');
   }
@@ -790,8 +802,49 @@
     }
   });
 
+
+  const adminPanel = document.getElementById('adminPanel');
+  const el = id => document.getElementById(id);
+  let adminUid = null, editMaterialId = null;
+  function adminMessage(message){ el('adminStatus').textContent = message; }
+  function clearAdminForm(){ editMaterialId=null; el('adminMaterialForm').reset(); }
+  async function checkAdmin(user){
+    adminUid=null; adminPanel.hidden=true; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
+    try { const snap=await getDoc(doc(db,'admins',user.uid));
+      if(auth.currentUser?.uid!==user.uid || !snap.exists() || snap.data().active!==true) return;
+      adminUid=user.uid; adminPanel.hidden=false; await refreshAdmin();
+    } catch(e){ console.warn('Admin access check',e.code); }
+  }
+  function assertAdmin(){ if(!adminUid || auth.currentUser?.uid!==adminUid) throw new Error('Admin access required'); }
+  function adminRow(root, text){ const row=document.createElement('div'); row.style.cssText='padding:10px;border-bottom:1px solid #dbe5f3;overflow-wrap:anywhere'; const p=document.createElement('p'); p.textContent=text; row.append(p); root.append(row); return row; }
+  function adminButton(row,label,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.style.margin='5px'; b.addEventListener('click',async()=>{b.disabled=true;try{assertAdmin();await fn();}catch(e){adminMessage(e.message);}finally{b.disabled=false;}}); row.append(b); }
+  async function refreshAdmin(){
+    assertAdmin(); const uid=adminUid; adminMessage('Loading…');
+    try { const [students,materials]=await Promise.all([getDocs(collection(db,'students')),getDocs(collection(db,'studyMaterials'))]);
+      if(adminUid!==uid || auth.currentUser?.uid!==uid)return;
+      el('adminCounts').textContent=`Student profiles: ${students.size} | Materials: ${materials.size}`;
+      const sr=el('adminStudents'), mr=el('adminMaterials'); sr.replaceChildren();mr.replaceChildren();
+      students.forEach(d=>{const x=d.data();adminRow(sr,`${x.name||'Unnamed'} | ${x.email||''} | ${x.course||''}`);});
+      materials.forEach(d=>{const x=d.data();const row=adminRow(mr,`${x.title||'Untitled'} | ${x.course||'All courses'} | ${x.published===true?'Published':'Draft'}`);
+        adminButton(row,'Edit',()=>{editMaterialId=d.id;el('amTitle').value=x.title||'';el('amCourse').value=x.course||'All courses';el('amType').value=x.type||'notes';el('amDescription').value=x.description||'';el('amUrl').value=x.url||'';el('amPublished').checked=x.published===true;el('adminMaterialForm').scrollIntoView({behavior:'smooth'});});
+        adminButton(row,x.published===true?'Unpublish':'Publish',async()=>{await setDoc(d.ref,{published:x.published!==true},{merge:true});await refreshAdmin();await loadFirebaseMaterials();});
+        adminButton(row,'Delete',async()=>{if(!confirm('Delete this material permanently?'))return;await deleteDoc(d.ref);if(editMaterialId===d.id)clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();});
+      }); adminMessage('Dashboard ready.');
+    }catch(e){adminMessage('Dashboard error: '+e.message);}
+  }
+  el('adminRefresh').addEventListener('click',()=>refreshAdmin().catch(e=>adminMessage(e.message)));
+  el('amCancel').addEventListener('click',clearAdminForm);
+  el('adminMaterialForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter; if(button)button.disabled=true;
+    try{assertAdmin();const url=new URL(el('amUrl').value);if(url.protocol!=='https:')throw new Error('Use an HTTPS link');
+      const data={title:el('amTitle').value.trim(),course:el('amCourse').value,type:el('amType').value,description:el('amDescription').value.trim(),url:url.href,published:el('amPublished').checked,updatedAt:new Date().toISOString()};if(!data.title||!data.course||!data.type)throw new Error('Complete required fields');
+      if(editMaterialId)await setDoc(doc(db,'studyMaterials',editMaterialId),data,{merge:true});else await addDoc(collection(db,'studyMaterials'),data);
+      clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();adminMessage('Material saved.');
+    }catch(e){adminMessage('Save failed: '+e.message);}finally{if(button)button.disabled=false;}
+  });
+
   let firstAuthCheck = true;
   onAuthStateChanged(auth, user => {
+    adminUid=null; adminPanel.hidden=true; el('adminStudents').replaceChildren(); el('adminMaterials').replaceChildren(); clearAdminForm();
     currentUser = user;
     openLoginButton.textContent = user ? 'My Account' : 'Sign In';
     if (user) {
