@@ -1,0 +1,92 @@
+name: Build Aarif Tech Academy APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare Android project
+        shell: bash
+        run: |
+          set -eu
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          mkdir -p apk-project/app/src/main/java/com/aariftechacademy/edu apk-project/app/src/main/res/drawable
+          cd apk-project
+          cat > settings.gradle <<'GRADLE'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = 'AarifTechAcademy'
+          include ':app'
+          GRADLE
+          cat > app/build.gradle <<'GRADLE'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+            namespace 'com.aariftechacademy.edu'
+            compileSdk 35
+            defaultConfig { applicationId 'com.aariftechacademy.edu'; minSdk 23; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          GRADLE
+          cp ../logo.png app/src/main/res/drawable/academy_logo.png
+          cat > app/src/main/AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application android:label="Aarif Tech Academy" android:icon="@drawable/academy_logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          cat > app/src/main/java/com/aariftechacademy/edu/MainActivity.java <<'JAVA'
+          package com.aariftechacademy.edu;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.webkit.*;
+          import android.widget.Toast;
+          public class MainActivity extends Activity {
+            private WebView web;
+            private static final String HOME="https://aariftechacademy.github.io/AarifTechAcademyedu/";
+            private boolean external(Uri u) {
+              if (!"https".equalsIgnoreCase(u.getScheme())) return true;
+              if ("aariftechacademy.github.io".equalsIgnoreCase(u.getHost()) && u.getPath()!=null && u.getPath().startsWith("/AarifTechAcademyedu/")) return false;
+              open(u); return true;
+            }
+            private void open(Uri u) {
+              if (!"https".equalsIgnoreCase(u.getScheme())) return;
+              try { startActivity(new Intent(Intent.ACTION_VIEW,u)); } catch(Exception e) { Toast.makeText(this,"No browser available",Toast.LENGTH_SHORT).show(); }
+            }
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().setStatusBarColor(0xff102744); getWindow().setNavigationBarColor(0xff102744);
+              web=new WebView(this); setContentView(web);
+              WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER); s.setSupportMultipleWindows(false);
+              web.setWebChromeClient(new WebChromeClient());
+              web.setWebViewClient(new WebViewClient(){ @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){ return r.isForMainFrame() && external(r.getUrl()); } @Override public boolean shouldOverrideUrlLoading(WebView v,String url){ return external(Uri.parse(url)); }});
+              web.setDownloadListener((url,ua,cd,mime,len)->open(Uri.parse(url)));
+              if(b==null || web.restoreState(b)==null) web.loadUrl(HOME);
+            }
+            @Override protected void onSaveInstanceState(Bundle b){ web.saveState(b); super.onSaveInstanceState(b); }
+            @Override public void onBackPressed(){ if(web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+          }
+          JAVA
+      - name: Compile test APK
+        run: gradle -p apk-project :app:assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aarif-Tech-Academy-APK
+          path: apk-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
