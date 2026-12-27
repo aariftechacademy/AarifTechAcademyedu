@@ -200,6 +200,21 @@
 #adminPanel .pa-filters>*{flex-basis:100%}
 }
 
+
+/* Admin mobile viewport and overflow correction */
+#adminPanel{width:auto;height:auto;max-width:none;max-height:none;inset:0;box-sizing:border-box}
+#adminPanel .pa-side,#adminPanel .pa-main,#adminPanel .pa-brand,#adminPanel [data-pa-page]{min-width:0;max-width:100%}
+#adminPanel .pa-brand img{flex-shrink:0}
+#adminPanel .pa-side .pa-mobile-toggle{width:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;justify-content:center}
+@media(max-width:760px){
+  #adminPanel .pa-main{width:100%;padding:12px;overflow-x:hidden}
+  #adminPanel .pa-top,#adminPanel .pa-card,#adminPanel .pa-stats{width:100%;max-width:100%;min-width:0}
+  #adminPanel .pa-top>div{min-width:0;overflow-wrap:anywhere}
+  #adminPanel .pa-filters{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+  #adminPanel input:not([type=checkbox]),#adminPanel select,#adminPanel textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  #adminPanel .pa-card button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #adminPanel .pa-brand{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
