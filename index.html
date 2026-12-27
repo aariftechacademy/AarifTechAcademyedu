@@ -257,6 +257,20 @@
 #studentWorkspace .st-bell{background:transparent;color:white;border:0;padding:8px;margin-left:auto;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 @media(max-width:760px){#studentWorkspace .st-menu{order:-1;margin-left:0;width:38px}#studentWorkspace .st-brand{gap:7px;font-size:14px}#studentWorkspace .st-brand img{width:30px;height:30px}#studentWorkspace .st-bell{margin-left:auto}#studentWorkspace .st-mobile-nav button{font-size:11px}#studentWorkspace .dashboard-signout{display:none}}
 #studentWorkspace .st-bell{position:relative}#studentWorkspace .st-bell.has-unread{color:#ff7373}#studentWorkspace .notice-count{position:absolute;top:0;right:0;background:#dc2626;color:white;border:2px solid #102744;border-radius:20px;min-width:19px;height:19px;padding:0 3px;font:700 11px/15px Arial;text-align:center}#studentWorkspace .notice-count[hidden]{display:none!important}#adminPanel #paNav button[data-pa]:not(.active){background:transparent!important;color:#fff!important}#adminPanel #paNav button[data-pa].active{background:#2563eb!important;color:white!important}
+
+/* Full viewport student workspace: override public landing-page spacing */
+#dashboardBackdrop.show:has(#adminPanel[hidden]){position:fixed;inset:0;width:100%;height:100dvh;padding:0;overflow:hidden}
+#dashboardBackdrop.show:has(#adminPanel[hidden])>.dashboard-modal{height:100%;min-height:0;max-height:none;box-shadow:none}
+#studentWorkspace{padding:0!important;margin:0!important;min-height:0;box-sizing:border-box}
+#studentWorkspace .st-page{padding:0;margin:0}
+body:has(#dashboardBackdrop.show){overflow:hidden}
+@media(max-width:760px){
+#studentWorkspace{height:100%;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#studentWorkspace .st-side{padding:8px 12px;min-height:0}
+#studentWorkspace .st-main{padding:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#studentWorkspace .st-mobile-nav{height:auto;min-height:60px;align-items:stretch;justify-content:stretch;padding:4px 4px max(4px,env(safe-area-inset-bottom,0px));border-radius:0}
+#studentWorkspace .st-mobile-nav button{min-height:52px;font-size:11px}
+}
 </style>
 <style>#liveManageForm textarea,#noticeManageForm textarea{display:block;width:100%;min-height:100px;padding:12px;border:1px solid #ccd5df;border-radius:8px}#liveManageForm label,#noticeManageForm label{display:block;margin:12px 0}</style></head>
 <body>
