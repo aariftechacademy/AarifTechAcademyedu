@@ -575,12 +575,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     loginMessage.textContent = message;
     loginMessage.style.color = isError ? '#b42318' : '#067647';
   }
-  function openLoginModal(){
-    loginBackdrop.classList.add('show');
-    document.body.classList.add('modal-open');
-    loginMessage.textContent = '';
-    document.getElementById('loginEmail').focus();
-  }
+  function openLoginModal(){ location.href='app.html'; }
   function closeLoginModal(){
     loginBackdrop.classList.remove('show');
     document.body.classList.remove('modal-open');
@@ -615,7 +610,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     return messages[code] || `Sign-in nahi ho saka (${code || 'unknown error'}). Firebase Authentication settings check karein.`;
   }
 
-  document.getElementById('openLogin').addEventListener('click', openLoginModal);
+
   document.getElementById('closeLogin').addEventListener('click', closeLoginModal);
   loginBackdrop.addEventListener('click', e => { if (e.target === loginBackdrop) closeLoginModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && loginBackdrop.classList.contains('show')) closeLoginModal(); });
@@ -939,8 +934,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     try {
       await signOut(auth);
       closeDashboard();
-      showMessage('You have signed out.');
-      setCreateMode(false);
+      location.replace('app.html');
     } catch (error) {
       dashboardMessage.textContent = friendlyError(error);
     }
