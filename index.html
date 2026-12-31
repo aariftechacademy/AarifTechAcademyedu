@@ -272,7 +272,10 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
 #studentWorkspace .st-mobile-nav button{min-height:52px;font-size:11px}
 }
 </style>
-<style>#liveManageForm textarea,#noticeManageForm textarea{display:block;width:100%;min-height:100px;padding:12px;border:1px solid #ccd5df;border-radius:8px}#liveManageForm label,#noticeManageForm label{display:block;margin:12px 0}</style></head>
+<style>#liveManageForm textarea,#noticeManageForm textarea{display:block;width:100%;min-height:100px;padding:12px;border:1px solid #ccd5df;border-radius:8px}#liveManageForm label,#noticeManageForm label{display:block;margin:12px 0}</style>
+<style>.ata-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:2147483647;background:#fff;color:#166534;border:1px solid #bbf7d0;border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0003;display:flex;align-items:center;gap:12px;font:600 14px/1.4 system-ui,sans-serif}.ata-toast.error{color:#991b1b;border-color:#fecaca}.ata-toast button{background:transparent;color:inherit;border:0;font-size:20px;cursor:pointer;padding:0 4px}</style>
+<script>window.ataToast=function(text,error=false){document.querySelector('.ata-toast')?.remove();const n=document.createElement('div');n.className='ata-toast'+(error?' error':'');n.setAttribute('role',error?'alert':'status');const t=document.createElement('span');t.textContent=(error?'⚠ ':'✓ ')+text;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Dismiss notification');b.onclick=()=>n.remove();n.append(t,b);document.body.append(n);setTimeout(()=>n.remove(),4000);};</script>
+</head>
 <body>
 <header>
   <div class="container">
@@ -579,6 +582,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
   function showMessage(message, isError = false) {
     loginMessage.textContent = message;
     loginMessage.style.color = isError ? '#b42318' : '#067647';
+    if(isError || /successfully|login successful|email sent/i.test(message)) window.ataToast(message,isError);
   }
   function openLoginModal(){
     loginBackdrop.classList.add('show');
@@ -653,7 +657,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     async function draw(src,x,y,w,h){try{const im=new Image();im.src=src;await im.decode();ctx.drawImage(im,x,y,w,h);}catch{}}
     await draw('logo.png',25,20,85,85);if(data.profilePhoto)await draw(data.profilePhoto,35,170,170,170);
     ctx.fillStyle='#153c78';ctx.font='bold 34px sans-serif';ctx.fillText(data.name||'Academy Student',235,205,720);ctx.font='24px sans-serif';ctx.fillText('ID: '+p2identity(user),235,265,720);ctx.fillText('Account created: '+(user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString('en-IN'):'Unavailable'),235,315,720);ctx.fillText('Selected course: '+(data.course||'—'),235,365,720);ctx.fillText('Student profile card - not proof of paid enrollment',35,565,930);
-    if(currentUser?.uid!==user.uid)return;const a=document.createElement('a');a.download='ATA-student-card.png';a.href=c.toDataURL('image/png');a.click();
+    if(currentUser?.uid!==user.uid)return;const a=document.createElement('a');a.download='ATA-student-card.png';a.href=c.toDataURL('image/png');a.click();window.ataToast('Student ID card download started.');
   });
   async function saveStudentProfile(user, name, course) {
     const safeName = (name || user.displayName || '').trim() || 'Academy Student';
@@ -719,12 +723,15 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     if (!name) { msg.textContent = 'Apna naam enter karein.'; msg.style.color = '#b42318'; return; }
     try {
       const user=currentUser;
+      const existed= (await getDoc(doc(db,'students',user.uid))).exists();
+      const hadPhoto=!!p2pending;
       const mobile=document.getElementById('p2phone').value.trim();
       if(mobile&&!/^\+?[0-9]{10,15}$/.test(mobile))throw Error('Invalid mobile number');
       await saveStudentProfile(user, name, course);
       await setDoc(doc(db,'students',user.uid),{profileMobile:mobile,...(p2pending?{profilePhoto:p2pending}:{})},{merge:true});
       await loadStudentProfile(user);
-      msg.textContent = 'Profile aur course Firebase mein save ho gaya.';
+      msg.textContent = existed ? 'Profile updated successfully!' : 'Profile created successfully!';
+      window.ataToast(msg.textContent+(hadPhoto?' Profile photo saved.':''));
       msg.style.color = '#067647';
     } catch (error) {
       console.error('Student profile save failed:', error);
@@ -738,7 +745,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
       } else {
         msg.textContent = `Profile save nahi hua (${code}). Browser Console ka exact error aur Firestore Database/Rules check karna hoga.`;
       }
-      msg.style.color = '#b42318';
+      msg.style.color = '#b42318';window.ataToast('Unable to save profile. Please try again.',true);
     }
   });
 
@@ -755,14 +762,14 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         try {
           await saveStudentProfile(credential.user, displayName, selectedCourse);
-          showMessage('Account ban gaya! Aap sign in ho gaye hain.');
+          showMessage('Account created successfully!');
         } catch (profileError) {
           console.error('Account created but student profile save failed:', profileError);
           showMessage(`Account ban gaya, lekin profile save nahi hui (${profileError?.code || 'unknown'}). Firestore Rules check karein.`, true);
         }
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        showMessage('Successfully sign in ho gaye hain.');
+        showMessage('Login successful. Welcome back!');
       }
     } catch (error) {
       showMessage(friendlyError(error), true);
@@ -777,7 +784,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     try {
       const result = await signInWithPopup(auth, googleProvider);
       try { await loadStudentProfile(result.user); } catch (profileError) { console.error(profileError); }
-      showMessage('Google se successfully sign in ho gaye hain.');
+      showMessage('Login successful. Welcome back!');
     } catch (error) {
       showMessage(friendlyError(error), true);
     }
@@ -792,7 +799,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     }
     try {
       await sendPasswordResetEmail(auth, email);
-      showMessage('Password reset email bhej diya gaya hai. Inbox aur Spam folder check karein.');
+      showMessage('Password reset email sent. Please check your inbox and spam folder.');
     } catch (error) {
       showMessage(friendlyError(error), true);
     }
@@ -981,7 +988,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
     try {
       await signOut(auth);
       closeDashboard();
-      showMessage('You have signed out.');
+      showMessage('Logged out successfully!');
       setCreateMode(false);
     } catch (error) {
       dashboardMessage.textContent = friendlyError(error);
@@ -1026,7 +1033,7 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
       materials.forEach(d=>{const x=d.data();const row=adminRow(mr,`${x.title||'Untitled'} | ${x.course||'All courses'} | ${x.published===true?'Published':'Draft'}`);
         adminButton(row,'Edit',()=>{editMaterialId=d.id;el('amTitle').value=x.title||'';el('amCourse').value=x.course||'All courses';el('amType').value=x.type||'notes';el('amDescription').value=x.description||'';el('amUrl').value=x.url||'';el('amPublished').checked=x.published===true;el('adminMaterialForm').scrollIntoView({behavior:'smooth'});});
         adminButton(row,x.published===true?'Unpublish':'Publish',async()=>{await setDoc(d.ref,{published:x.published!==true},{merge:true});await refreshAdmin();await loadFirebaseMaterials();});
-        adminButton(row,'Delete',async()=>{if(!confirm('Delete this material permanently?'))return;await deleteDoc(d.ref);if(editMaterialId===d.id)clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();});
+        adminButton(row,'Delete',async()=>{if(!confirm('Delete this material permanently?'))return;await deleteDoc(d.ref);window.ataToast('Item deleted successfully!');if(editMaterialId===d.id)clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();});
       }); adminMessage('Dashboard ready.');
     }catch(e){adminMessage('Dashboard error: '+e.message);}
   }
@@ -1035,8 +1042,8 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
   el('adminMaterialForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter; if(button)button.disabled=true;
     try{assertAdmin();const url=new URL(el('amUrl').value);if(url.protocol!=='https:')throw new Error('Use an HTTPS link');
       const data={title:el('amTitle').value.trim(),course:el('amCourse').value,type:el('amType').value,description:el('amDescription').value.trim(),url:url.href,published:el('amPublished').checked,updatedAt:new Date().toISOString()};if(!data.title||!data.course||!data.type)throw new Error('Complete required fields');
-      if(editMaterialId)await setDoc(doc(db,'studyMaterials',editMaterialId),data,{merge:true});else await addDoc(collection(db,'studyMaterials'),data);
-      clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();adminMessage('Material saved.');
+      const wasEdit=!!editMaterialId;if(editMaterialId)await setDoc(doc(db,'studyMaterials',editMaterialId),data,{merge:true});else await addDoc(collection(db,'studyMaterials'),data);
+      clearAdminForm();await refreshAdmin();await loadFirebaseMaterials();adminMessage(wasEdit?'Study material updated successfully!':'Study material created successfully!');window.ataToast(el('adminStatus').textContent);
     }catch(e){adminMessage('Save failed: '+e.message);}finally{if(button)button.disabled=false;}
   });
 
@@ -1047,8 +1054,8 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
   function cmStatus(t){el('cmStatus').textContent=t;}
   function cmCard(x){const a=document.createElement('article');a.className='cm-card';if(x.photo){try{const u=new URL(x.photo);if(u.protocol==='https:'){const im=document.createElement('img');im.src=u.href;im.alt=x.name;im.loading='lazy';a.append(im);}}catch{}}for(const [tag,t] of [['h3',x.name],['p',x.description],['p',x.duration],['p',x.type==='free'?'FREE':`₹${x.finalFee} (Original ₹${x.originalFee})`],['p',x.admissionOpen?'Admission open':'Admission closed']]){const n=document.createElement(tag);n.textContent=t||'';a.append(n);}return a;}
   async function cmPublicLoad(){const epoch=++cmEpoch;try{const snap=await getDocs(query(collection(db,'courses'),where('published','==',true)));if(epoch!==cmEpoch)return;for(const id of ['cmPublic','cmStudent']){const root=el(id);root.replaceChildren();snap.forEach(d=>root.append(cmCard(d.data())));}}catch(e){if(epoch===cmEpoch)for(const id of ['cmPublic','cmStudent'])el(id).replaceChildren();console.warn('Course catalog',e.code);}}
-  async function cmLoad(){assertAdmin();const uid=adminUid;try{const snap=await getDocs(collection(db,'courses'));if(uid!==adminUid||auth.currentUser?.uid!==uid)return;const root=el('cmList');root.replaceChildren();snap.forEach(d=>{const x=d.data(), row=adminRow(root,`${x.name} | ${x.published?'Published':'Draft'} | ${x.admissionOpen?'Open':'Closed'} | ${x.type==='free'?'Free':'₹'+x.finalFee}`);adminButton(row,'Edit',()=>{cmEdit=d.id;for(const [id,k] of [['cmName','name'],['cmPhoto','photo'],['cmDesc','description'],['cmDuration','duration'],['cmType','type'],['cmOriginal','originalFee'],['cmFinal','finalFee']])el(id).value=x[k]??'';el('cmOpen').checked=x.admissionOpen===true;el('cmPublished').checked=x.published===true;el('cmForm').scrollIntoView();});adminButton(row,x.published?'Unpublish':'Publish',async()=>{await setDoc(d.ref,{published:!x.published},{merge:true});await cmLoad();await cmPublicLoad();});adminButton(row,x.admissionOpen?'Close admission':'Open admission',async()=>{await setDoc(d.ref,{admissionOpen:!x.admissionOpen},{merge:true});await cmLoad();await cmPublicLoad();});adminButton(row,'Delete',async()=>{if(!confirm('Permanently delete this course listing? Student records will not be deleted.'))return;await deleteDoc(d.ref);if(cmEdit===d.id)cmClear();await cmLoad();await cmPublicLoad();});});cmStatus(`${snap.size} courses`);}catch(e){cmStatus('Course load failed: '+e.message);}}
-  el('cmForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{assertAdmin();const type=el('cmType').value;let photo=el('cmPhoto').value.trim();if(photo){const u=new URL(photo);if(u.protocol!=='https:')throw Error('Use HTTPS photo URL');photo=u.href;}const data={name:el('cmName').value.trim(),photo,description:el('cmDesc').value.trim(),duration:el('cmDuration').value.trim(),type,originalFee:type==='free'?0:Number(el('cmOriginal').value),finalFee:type==='free'?0:Number(el('cmFinal').value),admissionOpen:el('cmOpen').checked,published:el('cmPublished').checked,updatedAt:new Date().toISOString()};if(!data.name||!data.description||!data.duration||!Number.isFinite(data.originalFee)||!Number.isFinite(data.finalFee)||data.finalFee<0||data.originalFee<data.finalFee|| (type==='paid'&&data.finalFee<=0))throw Error('Check required fields and fees');if(cmEdit)await setDoc(doc(db,'courses',cmEdit),data,{merge:true});else await addDoc(collection(db,'courses'),data);cmClear();await cmLoad();await cmPublicLoad();cmStatus('Course saved.');}catch(e){cmStatus('Save failed: '+e.message);}finally{b.disabled=false;}});
+  async function cmLoad(){assertAdmin();const uid=adminUid;try{const snap=await getDocs(collection(db,'courses'));if(uid!==adminUid||auth.currentUser?.uid!==uid)return;const root=el('cmList');root.replaceChildren();snap.forEach(d=>{const x=d.data(), row=adminRow(root,`${x.name} | ${x.published?'Published':'Draft'} | ${x.admissionOpen?'Open':'Closed'} | ${x.type==='free'?'Free':'₹'+x.finalFee}`);adminButton(row,'Edit',()=>{cmEdit=d.id;for(const [id,k] of [['cmName','name'],['cmPhoto','photo'],['cmDesc','description'],['cmDuration','duration'],['cmType','type'],['cmOriginal','originalFee'],['cmFinal','finalFee']])el(id).value=x[k]??'';el('cmOpen').checked=x.admissionOpen===true;el('cmPublished').checked=x.published===true;el('cmForm').scrollIntoView();});adminButton(row,x.published?'Unpublish':'Publish',async()=>{await setDoc(d.ref,{published:!x.published},{merge:true});await cmLoad();await cmPublicLoad();});adminButton(row,x.admissionOpen?'Close admission':'Open admission',async()=>{await setDoc(d.ref,{admissionOpen:!x.admissionOpen},{merge:true});await cmLoad();await cmPublicLoad();});adminButton(row,'Delete',async()=>{if(!confirm('Permanently delete this course listing? Student records will not be deleted.'))return;await deleteDoc(d.ref);window.ataToast('Item deleted successfully!');if(cmEdit===d.id)cmClear();await cmLoad();await cmPublicLoad();});});cmStatus(`${snap.size} courses`);}catch(e){cmStatus('Course load failed: '+e.message);}}
+  el('cmForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{assertAdmin();const type=el('cmType').value;let photo=el('cmPhoto').value.trim();if(photo){const u=new URL(photo);if(u.protocol!=='https:')throw Error('Use HTTPS photo URL');photo=u.href;}const data={name:el('cmName').value.trim(),photo,description:el('cmDesc').value.trim(),duration:el('cmDuration').value.trim(),type,originalFee:type==='free'?0:Number(el('cmOriginal').value),finalFee:type==='free'?0:Number(el('cmFinal').value),admissionOpen:el('cmOpen').checked,published:el('cmPublished').checked,updatedAt:new Date().toISOString()};if(!data.name||!data.description||!data.duration||!Number.isFinite(data.originalFee)||!Number.isFinite(data.finalFee)||data.finalFee<0||data.originalFee<data.finalFee|| (type==='paid'&&data.finalFee<=0))throw Error('Check required fields and fees');const wasEdit=!!cmEdit;if(cmEdit)await setDoc(doc(db,'courses',cmEdit),data,{merge:true});else await addDoc(collection(db,'courses'),data);cmClear();await cmLoad();await cmPublicLoad();cmStatus(wasEdit?'Course updated successfully!':'Course created successfully!');window.ataToast(el('cmStatus').textContent);}catch(e){cmStatus('Save failed: '+e.message);}finally{b.disabled=false;}});
 
   const feedConfig={liveManage:['liveClasses','liveFeed'],noticeManage:['announcements','noticeFeed']};
   const feedEdits={}; let feedStops=[];
@@ -1060,8 +1067,8 @@ body:has(#dashboardBackdrop.show){overflow:hidden}
 
   function feedCard(x,live){const a=document.createElement('article');a.className='cm-card';for(const [tag,value] of [['h3',x.title],['p',x.description],['p',live&&x.schedule?new Date(x.schedule).toLocaleString():new Date(x.updatedAt).toLocaleString()]]){const n=document.createElement(tag);n.textContent=value||'';a.append(n);}if(live){try{const u=new URL(x.url);if(u.protocol==='https:'){const link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Join live class';a.append(link);}}catch{}}return a;}
   function feedConnect(user){resetNoticeState(user);feedStops.forEach(f=>f());feedStops=[];for(const [page,[col,id]] of Object.entries(feedConfig)){const root=el(id);root.replaceChildren();if(!user)continue;feedStops.push(onSnapshot(query(collection(db,col),where('published','==',true)),snap=>{if(auth.currentUser?.uid!==user.uid)return;root.replaceChildren();const rows=snap.docs.map(d=>d.data()).sort((a,b)=>page==='liveManage'?String(a.schedule).localeCompare(String(b.schedule)):String(b.updatedAt).localeCompare(String(a.updatedAt)));rows.forEach(x=>root.append(feedCard(x,page==='liveManage')));if(!rows.length)root.textContent='Nothing published yet.';if(page==='noticeManage'){noticeKeys=snap.docs.map(d=>JSON.stringify([d.id,d.data().updatedAt||'']));if(!root.closest('[data-st-page]').hidden && dashboardBackdrop.classList.contains('show') && adminPanel.hidden)markNoticesRead();else renderNoticeBadge();}},()=>{root.textContent='Unable to load. Check connection and permissions.';}));}}
-  async function feedAdmin(page){const status=el(page+'Status');try{assertAdmin();const uid=adminUid;const snap=await getDocs(collection(db,feedConfig[page][0]));if(uid!==adminUid||auth.currentUser?.uid!==uid)return;const root=el(page+'List');root.replaceChildren();snap.forEach(d=>{const x=d.data(), row=adminRow(root,x.title+' | '+(x.published?'Published':'Draft'));adminButton(row,'Edit',()=>{const f=el(page+'Form');feedEdits[page]=d.id;f.elements.title.value=x.title;f.elements.description.value=x.description;f.elements.published.checked=x.published;if(f.elements.schedule){const dt=new Date(x.schedule);f.elements.schedule.value=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);f.elements.url.value=x.url;}f.scrollIntoView();});adminButton(row,x.published?'Unpublish':'Publish',async()=>{assertAdmin();await setDoc(d.ref,{published:!x.published,updatedAt:new Date().toISOString()},{merge:true});await feedAdmin(page);});adminButton(row,'Delete',async()=>{assertAdmin();if(confirm('Delete this item?')){await deleteDoc(d.ref);await feedAdmin(page);}});});status.textContent=snap.size+' items';}catch(e){status.textContent=e.message;}}
-  for(const [page,[col]] of Object.entries(feedConfig)){const f=el(page+'Form');f.addEventListener('reset',()=>{delete feedEdits[page];});f.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const status=el(page+'Status');try{assertAdmin();const x={title:f.elements.title.value.trim(),description:f.elements.description.value.trim(),published:f.elements.published.checked,updatedAt:new Date().toISOString()};if(!x.title||!x.description)throw Error('Fill required fields');if(f.elements.schedule){x.schedule=new Date(f.elements.schedule.value).toISOString();const u=new URL(f.elements.url.value);if(u.protocol!=='https:')throw Error('HTTPS link required');x.url=u.href;}if(feedEdits[page])await setDoc(doc(db,col,feedEdits[page]),x);else await addDoc(collection(db,col),x);f.reset();await feedAdmin(page);status.textContent='Saved successfully.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}});}
+  async function feedAdmin(page){const status=el(page+'Status');try{assertAdmin();const uid=adminUid;const snap=await getDocs(collection(db,feedConfig[page][0]));if(uid!==adminUid||auth.currentUser?.uid!==uid)return;const root=el(page+'List');root.replaceChildren();snap.forEach(d=>{const x=d.data(), row=adminRow(root,x.title+' | '+(x.published?'Published':'Draft'));adminButton(row,'Edit',()=>{const f=el(page+'Form');feedEdits[page]=d.id;f.elements.title.value=x.title;f.elements.description.value=x.description;f.elements.published.checked=x.published;if(f.elements.schedule){const dt=new Date(x.schedule);f.elements.schedule.value=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);f.elements.url.value=x.url;}f.scrollIntoView();});adminButton(row,x.published?'Unpublish':'Publish',async()=>{assertAdmin();await setDoc(d.ref,{published:!x.published,updatedAt:new Date().toISOString()},{merge:true});await feedAdmin(page);});adminButton(row,'Delete',async()=>{assertAdmin();if(confirm('Delete this item?')){await deleteDoc(d.ref);window.ataToast('Item deleted successfully!');await feedAdmin(page);}});});status.textContent=snap.size+' items';}catch(e){status.textContent=e.message;}}
+  for(const [page,[col]] of Object.entries(feedConfig)){const f=el(page+'Form');f.addEventListener('reset',()=>{delete feedEdits[page];});f.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const status=el(page+'Status');try{assertAdmin();const x={title:f.elements.title.value.trim(),description:f.elements.description.value.trim(),published:f.elements.published.checked,updatedAt:new Date().toISOString()};if(!x.title||!x.description)throw Error('Fill required fields');if(f.elements.schedule){x.schedule=new Date(f.elements.schedule.value).toISOString();const u=new URL(f.elements.url.value);if(u.protocol!=='https:')throw Error('HTTPS link required');x.url=u.href;}const wasEdit=!!feedEdits[page];if(feedEdits[page])await setDoc(doc(db,col,feedEdits[page]),x);else await addDoc(collection(db,col),x);f.reset();await feedAdmin(page);status.textContent=(page==='liveManage'?'Live class':'Notification')+(wasEdit?' updated successfully!':x.published?' published successfully!':' draft saved successfully!');window.ataToast(status.textContent);}catch(err){status.textContent=err.message;}finally{b.disabled=false;}});}
 
   let firstAuthCheck = true;
   onAuthStateChanged(auth, user => {
